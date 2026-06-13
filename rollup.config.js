@@ -6,7 +6,11 @@ export default {
         { file: "./dist/index.cjs.js", format: "cjs"}
     ],
     external: [
-        // put some third party libraries here
+        // Runtime dependencies are required from node_modules rather than
+        // bundled (eventsource pulls in Node's http/https internals).
+        'eventsource',
+        'inf-ee',
+        'jwt-decode'
     ],
     onwarn: (warning) => {
         const skip_codes = [

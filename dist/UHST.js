@@ -1,12 +1,11 @@
 import { RelayClient } from "./RelayClient";
 import { ApiClient } from "./ApiClient";
 import { UhstHost } from "./UhstHost";
-import { RelaySocketProvider } from "./RelaySocketProvider";
+import { AutoUpgradingSocketProvider } from "./AutoUpgradingSocketProvider";
 import { RelayClientProvider } from "./RelayClientProvider";
-var UHST = /** @class */ (function () {
-    function UHST(options) {
-        if (options === void 0) { options = {}; }
-        var _a, _b;
+export class UHST {
+    constructor(options = {}) {
+        var _a, _b, _c;
         this.debug = (_a = options.debug) !== null && _a !== void 0 ? _a : false;
         if (options.relayClient) {
             this.relayClient = options.relayClient;
@@ -15,17 +14,18 @@ var UHST = /** @class */ (function () {
             this.relayClient = new RelayClient(options.relayUrl);
         }
         else {
-            this.relayClient = new ApiClient(new RelayClientProvider());
+            this.relayClient = new ApiClient(new RelayClientProvider(), undefined, {
+                apiKey: options.apiKey,
+                apiUrl: options.apiUrl,
+            });
         }
-        this.socketProvider = (_b = options.socketProvider) !== null && _b !== void 0 ? _b : new RelaySocketProvider();
+        this.socketProvider = (_b = options.socketProvider) !== null && _b !== void 0 ? _b : new AutoUpgradingSocketProvider(options.rtcConfiguration, (_c = options.webrtc) !== null && _c !== void 0 ? _c : true);
     }
-    UHST.prototype.join = function (hostId) {
-        return this.socketProvider.createUhstSocket(this.relayClient, { type: "client", hostId: hostId }, this.debug);
-    };
-    UHST.prototype.host = function (hostId) {
+    join(hostId) {
+        return this.socketProvider.createUhstSocket(this.relayClient, { type: "client", hostId }, this.debug);
+    }
+    host(hostId) {
         return new UhstHost(this.relayClient, this.socketProvider, hostId, this.debug);
-    };
-    return UHST;
-}());
-export { UHST };
+    }
+}
 //# sourceMappingURL=UHST.js.map

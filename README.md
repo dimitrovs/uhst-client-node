@@ -85,6 +85,51 @@ The UHST client interface is similar to the HTML5 WebSocket interface but instea
 Once a client and a host have connected they can exchange messages asynchronously. Arbitrary number of clients can connect to the same host but clients cannot
 send messages to each other, they can only communicate with the host.
 
+### Automatic WebRTC upgrade
+
+Every connection starts out going through the relay server. The host then
+**automatically** tries to upgrade each client to a direct peer-to-peer WebRTC
+data channel. If WebRTC can be established the messages flow directly between
+the peers; if it cannot (or if it later drops) the connection transparently
+falls back to the relay, so messaging never breaks. Different clients of the
+same host can independently end up on WebRTC or the relay.
+
+You can tell which transport a socket is currently using through the
+`transport` property (`"relay"` or `"webrtc"`) and the `transportchange` event:
+
+```JavaScript
+client.on("open", function open() {
+    console.log("Connected via", client.transport); // "relay" initially
+});
+client.on("transportchange", function (transport) {
+    console.log("Now connected via", transport); // "webrtc" once upgraded
+});
+```
+
+> **Note for Node:** Node has no built-in `EventSource`, so this package
+> automatically installs the [`eventsource`](https://www.npmjs.com/package/eventsource)
+> polyfill as a global on import. Node also has no built-in WebRTC, so by
+> default connections stay on the relay. To enable WebRTC upgrades in Node,
+> provide a WebRTC implementation (for example
+> [`@roamhq/wrtc`](https://www.npmjs.com/package/@roamhq/wrtc) or
+> [`node-datachannel`](https://www.npmjs.com/package/node-datachannel)) by
+> assigning its `RTCPeerConnection` to `globalThis.RTCPeerConnection` before
+> creating the `UHST` instance.
+
+### Discovering relays through the hosted UHST API (optional)
+
+By default the library finds public relays from the static relays directory.
+Alternatively, if you have an API key (`uhst_dev_...`) from the
+[UHST dashboard](https://dashboard.uhst.io), the library can discover signaling
+servers through the hosted [UHST API](https://github.com/uhst/api). This is
+entirely optional — you can also point the library at any relay directly with
+`relayUrl`, with or without the API:
+
+```JavaScript
+const test = new UHST({ apiKey: "uhst_dev_xxxxxxxx" });
+// optional: apiUrl to override the default https://api.uhst.io
+```
+
 ## Contributing
 
 This project is maintained by a community of developers. Contributions are welcome and appreciated.

@@ -1,0 +1,36 @@
+import { UhstRelayClient } from "./contracts/UhstRelayClient";
+import { SocketEventSet, UhstSocket } from "./contracts/UhstSocket";
+import { Message, HostSocketParams, ClientSocketParams, SocketTransport } from "./models";
+export declare class WebRTCSocket implements UhstSocket {
+    private relayClient;
+    private configuration;
+    private debug;
+    private _ee;
+    private _pendingCandidates;
+    private _offerAccepted;
+    private _remoteId;
+    private token;
+    private connection;
+    private dataChannel;
+    private relayMessageStream;
+    private sendUrl?;
+    constructor(relayClient: UhstRelayClient, configuration: RTCConfiguration, params: HostSocketParams | ClientSocketParams, debug: boolean);
+    get remoteId(): string;
+    get transport(): SocketTransport;
+    on<EventName extends keyof SocketEventSet>(eventName: EventName, handler: SocketEventSet[EventName]): void;
+    once<EventName extends keyof SocketEventSet>(eventName: EventName, handler: SocketEventSet[EventName]): void;
+    off<EventName extends keyof SocketEventSet>(eventName: EventName, handler: SocketEventSet[EventName]): void;
+    send(message: string): Promise<any>;
+    send(message: Blob): Promise<any>;
+    send(message: ArrayBuffer): Promise<any>;
+    send(message: ArrayBufferView): Promise<any>;
+    close(): void;
+    handleMessage(message: Message): void;
+    private createConnection;
+    private configureDataChannel;
+    private handleConnectionStateChange;
+    private handleIceCandidate;
+    private initHost;
+    private initClient;
+    private processIceCandidates;
+}
